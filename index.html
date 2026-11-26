@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101714">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Quadrante">
+<link rel="manifest" href="manifest.webmanifest">
+<title></title>
+<style>
+:root{color-scheme:dark;--bg:#050505;--panel:#101010;--panel2:#191919;--line:#343027;--muted:#8d8772;--ink:#f4f0df;--mint:#f2c400;--gold:#f2c400;--danger:#e2a900}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% 42%,#17150b 0%,#090909 48%,#030303 100%);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{min-height:100svh;overflow-x:hidden}.app{min-height:100svh;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 22px) 20px calc(env(safe-area-inset-bottom) + 24px);position:relative}
+.top{width:100%;max-width:520px;display:flex;justify-content:flex-end;position:relative;z-index:30;isolation:isolate}.dots{position:relative;z-index:31;touch-action:manipulation;-webkit-tap-highlight-color:transparent;width:48px;height:48px;border:1px solid #35443b;border-radius:50%;background:#11100bbb;color:#f2c400;border-color:#5b4b0b;font-size:22px;letter-spacing:2px;display:grid;place-items:center;cursor:pointer;box-shadow:0 5px 20px #0003}.dots:active{transform:scale(.96)}
+main{width:100%;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:12px 0 26px}
+.dial-wrap{width:min(82vw,390px);aspect-ratio:1;position:relative;display:grid;place-items:center;filter:drop-shadow(0 28px 48px #0007)}
+.dial{width:100%;height:100%;border-radius:50%;position:relative;background:radial-gradient(circle at 48% 42%,#29240d 0%,#15130a 42%,#090909 72%,#030303 100%);border:1px solid #88700b;box-shadow:inset 0 2px 10px #f2c40018,inset 0 -20px 38px #000b,0 0 0 8px #11100b,0 0 0 9px #51430a,0 0 0 15px #080808,0 0 0 16px #302809}
+.dial:before{content:"";position:absolute;inset:7%;border-radius:50%;border:1px solid #d4ad182b}
+.dial:after{content:"";position:absolute;inset:14%;border-radius:50%;border:1px solid #f2c40020}
+.tick-ring{position:absolute;inset:3%;border-radius:50%;background:repeating-conic-gradient(from -1deg,#d8b51b 0deg .45deg,transparent .45deg 30deg);mask:radial-gradient(circle,transparent 0 86%,#000 86.5% 88%,transparent 88.5%);opacity:.48;animation:spin-clockwise 180s linear infinite;will-change:transform}
+.orbit{position:absolute;inset:18%;border-radius:50%;border:1px solid #d4ad1833;box-shadow:0 0 12px #f2c4000b;animation:spin-clockwise 82s linear infinite;will-change:transform}
+.orbit2{position:absolute;inset:25%;border-radius:50%;border:1px solid #d4ad1820;animation:spin-counter 118s linear infinite;will-change:transform}
+.orbit-arc{position:absolute;inset:12%;border-radius:50%;border:1px solid transparent;border-top-color:#f2c40066;border-right-color:#f2c40022;mask:radial-gradient(circle,transparent 0 79%,#000 80% 81%,transparent 82%);animation:spin-counter 145s linear infinite;will-change:transform}
+@keyframes spin-clockwise{to{transform:rotate(360deg)}}
+@keyframes spin-counter{to{transform:rotate(-360deg)}}
+@media (prefers-reduced-motion:reduce){.tick-ring,.orbit,.orbit2,.orbit-arc{animation:none}}
+.center{position:absolute;inset:30%;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(circle at 40% 35%,#27210b,#100f09 65%,#080808);box-shadow:inset 0 1px 12px #f2c40020,0 8px 24px #0008;border:1px solid #a88a1455}
+.hub{width:9px;height:9px;border-radius:50%;background:#f2c400;box-shadow:0 0 8px #f2c400aa,0 0 24px #f2c40055}
+.event-dot{position:absolute;width:10px;height:10px;border-radius:50%;background:#f2c400;border:2px solid #fff0a6;box-shadow:0 0 13px #f2c400bb;transform:translate(-50%,-50%);z-index:2}
+.event-dot.alarm{background:#fff0a6;border-color:#fff8d8;box-shadow:0 0 14px #f2c400cc}
+.now-mark{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff0a6;box-shadow:0 0 12px #f2c400;transform:translate(-50%,-50%);z-index:3}
+.under{display:flex;gap:24px;align-items:center;color:#9aab9e;font-size:12px;letter-spacing:.04em}.legend{display:flex;align-items:center;gap:7px}.key{width:6px;height:6px;border-radius:50%;background:var(--gold)}.key.green{background:#b4d9c0}
+.next{min-height:38px;text-align:center;color:#a8b8ac;font-size:13px;letter-spacing:.02em}.next strong{color:#e4eee5;font-weight:500}
+.menu{position:absolute;right:0;top:56px;width:220px;background:#1a2720;border:1px solid #405448;border-radius:18px;padding:7px;box-shadow:0 18px 50px #0009;display:none;visibility:hidden;pointer-events:none;z-index:32;backdrop-filter:blur(20px)}.menu.open{display:block;visibility:visible;pointer-events:auto;animation:pop .16s ease-out}@keyframes pop{from{opacity:0;transform:translateY(-5px) scale(.98)}to{opacity:1;transform:none}}
+.menu button{width:100%;border:0;background:transparent;color:#e6eee7;text-align:left;padding:14px 13px;border-radius:12px;font-size:14px;cursor:pointer}.menu button:active,.menu button:hover{background:#2a3b30}.menu button span{color:#92a69a;float:right}
+.sheet-back{position:fixed;inset:0;background:#0009;z-index:20;display:none;align-items:flex-end;justify-content:center}.sheet-back.show{display:flex}.sheet{width:min(100%,560px);max-height:min(84svh,760px);overflow:auto;background:#152019;border:1px solid #405448;border-bottom:0;border-radius:26px 26px 0 0;padding:12px 20px calc(env(safe-area-inset-bottom) + 25px);box-shadow:0 -20px 60px #0008;animation:rise .2s ease-out}@keyframes rise{from{transform:translateY(30px);opacity:.7}to{transform:none;opacity:1}}
+.handle{width:38px;height:4px;background:#526358;border-radius:9px;margin:0 auto 18px}.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}.sheet-head h2{font-size:19px;font-weight:500;margin:0}.close{border:1px solid #3b4c40;background:#1c2a21;color:#c9d7cb;border-radius:50%;width:34px;height:34px;font-size:18px}
+.tabs{display:flex;gap:7px;border-bottom:1px solid #304036;margin-bottom:18px;padding-bottom:10px}.tab{background:transparent;color:#8fa195;border:0;border-radius:10px;padding:9px 12px;font-size:13px}.tab.active{background:#2b4032;color:#e6f1e7}
+label{display:block;font-size:12px;color:#a5b5a9;margin:14px 0 7px}input,select{width:100%;border:1px solid #3a4c40;background:#0f1813;color:#edf4ee;border-radius:12px;padding:13px 14px;font-size:15px;outline:none}input:focus,select:focus{border-color:#8bb99a}input[type=checkbox]{width:auto;accent-color:#9ec9a9}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:1px solid #688674;background:linear-gradient(135deg,#42634b,#294332);color:#f0f6ef;padding:13px 16px;border-radius:13px;font-size:14px;font-weight:500;width:100%;margin-top:16px;cursor:pointer}.btn.secondary{background:#1d2b22;border-color:#3d5144;color:#c8d8cb}.btn.danger{background:#35211f;border-color:#67423c;color:#f0b1a7}
+.list{display:flex;flex-direction:column;gap:9px}.item{border:1px solid #33463a;background:#19261e;border-radius:14px;padding:13px;display:flex;align-items:center;justify-content:space-between;gap:10px}.item strong{font-weight:500;font-size:14px}.item small{display:block;color:#9bad9f;margin-top:5px;font-size:12px}.item button{border:1px solid #405447;background:#223128;color:#d5e3d7;border-radius:9px;padding:8px 10px}.empty{color:#91a397;text-align:center;padding:22px 10px;font-size:13px;line-height:1.6}
+.switchline{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #2d3c32;color:#d9e5da;font-size:14px}.hint{font-size:12px;color:#92a397;line-height:1.55;margin-top:12px}.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#e3eee4;color:#142018;padding:12px 17px;border-radius:30px;font-size:13px;z-index:50;transition:.2s;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
+.alarm-overlay{position:fixed;inset:0;background:#0a100cfa;z-index:60;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:30px}.alarm-overlay.show{display:flex}.alarm-overlay h2{font-size:27px;font-weight:400}.alarm-overlay p{color:#a6b7aa}.alarm-overlay button{max-width:240px}
+@media(min-height:760px){main{gap:36px}}@media(max-width:360px){.dial-wrap{width:78vw}.under{gap:14px}}
+</style>
+</head>
+<body>
+<div class="app">
+ <header class="top">
+  <button class="dots" id="menuBtn" aria-label="Apri opzioni">···</button>
+  <nav class="menu" id="menu">
+   <button data-view="events">Eventi <span>›</span></button>
+   <button data-view="alarm">Sveglia <span>›</span></button>
+   <button data-view="settings">Impostazioni <span>›</span></button>
+  </nav>
+ </header>
+ <main>
+  <div class="dial-wrap">
+   <div class="dial" id="dial">
+    <div class="tick-ring"></div><div class="orbit"></div><div class="orbit2"></div><div class="orbit-arc"></div>
+    <div class="center" aria-hidden="true"><div class="hub"></div></div>
+   </div>
+  </div>
+ </main>
+</div>
+<div class="sheet-back" id="sheetBack">
+ <section class="sheet">
+  <div class="handle"></div>
+  <div class="sheet-head"><h2 id="sheetTitle">Eventi</h2><button class="close" id="closeSheet" aria-label="Chiudi">×</button></div>
+  <div id="sheetContent"></div>
+ </section>
+</div>
+<div class="alarm-overlay" id="alarmOverlay">
+ <div style="font-size:44px">◌</div><h2 id="alarmTitle">È ora di svegliarsi</h2><p id="alarmText">La sveglia è attiva</p>
+ <button class="btn" id="stopAlarm">Ferma sveglia</button><button class="btn secondary" id="snoozeAlarm">Rimanda di 5 minuti</button>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='timeless-dial-v1';
+let state={events:[],alarms:[],phase:'Presente',notifications:false};
+try{state={...state,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+let fired=new Set(), audioCtx=null, alarmInterval=null;
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2300)}
+function dayMinutes(d){return d.getHours()*60+d.getMinutes()}
+function angleFor(date){return dayMinutes(date)/1440*360-90}
+function addDot(angle,cls,title){const rad=angle*Math.PI/180, radius=43.2, x=50+Math.cos(rad)*radius,y=50+Math.sin(rad)*radius;const el=document.createElement('i');el.className='event-dot '+cls;el.style.left=x+'%';el.style.top=y+'%';el.title=title;$('dial').appendChild(el)}
+function render(){
+ document.querySelectorAll('.event-dot,.now-mark').forEach(x=>x.remove());
+ const now=new Date();let a=angleFor(now),r=43.2,rad=a*Math.PI/180;
+ let mark=document.createElement('i');mark.className='now-mark';mark.style.left=(50+Math.cos(rad)*r)+'%';mark.style.top=(50+Math.sin(rad)*r)+'%';$('dial').appendChild(mark);
+ state.events.filter(e=>new Date(e.when)>now).forEach(e=>addDot(angleFor(new Date(e.when)),'',e.title));
+ state.alarms.filter(x=>x.enabled).forEach(x=>{let d=new Date();d.setHours(+x.time.slice(0,2),+x.time.slice(3),0,0);addDot(angleFor(d),'alarm','Sveglia')});
+}
+function phaseCaption(){const h=new Date().getHours();if(h<5)return 'quiet';if(h<10)return 'inizio';if(h<14)return 'apertura';if(h<18)return 'continuità';if(h<22)return 'rallentamento';return 'riposo'}
+function openSheet(view){$('menu').classList.remove('open');$('sheetBack').classList.add('show');showView(view)}
+function closeSheet(){$('sheetBack').classList.remove('show')}
+function showView(view){
+ $('sheetTitle').textContent=({events:'Eventi',alarm:'Sveglia',settings:'Impostazioni'})[view]||'';
+ const c=$('sheetContent');
+ if(view==='events'){
+  const rows=state.events.slice().sort((a,b)=>new Date(a.when)-new Date(b.when)).map(e=>`<div class="item"><div><strong>${esc(e.title)}</strong><small>${new Date(e.when).toLocaleString('it-IT',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · avviso ${e.remind} min prima</small></div><button data-delete-event="${e.id}">Elimina</button></div>`).join('');
+  c.innerHTML=`<div class="list">${rows||'<div class="empty">Non hai ancora inserito eventi.<br>Puoi aggiungere un appuntamento qui sotto.</div>'}</div><form id="eventForm"><label>Nome dell'evento</label><input name="title" placeholder="Es. Appuntamento" maxlength="70" required><div class="row"><div><label>Data</label><input type="date" name="date" required></div><div><label>Ora</label><input type="time" name="time" required></div></div><label>Ricordamelo</label><select name="remind"><option value="0">All'orario dell'evento</option><option value="5">5 minuti prima</option><option value="15">15 minuti prima</option><option value="30" selected>30 minuti prima</option><option value="60">1 ora prima</option><option value="1440">1 giorno prima</option></select><button class="btn" type="submit">Aggiungi evento</button></form>`;
+  const dt=new Date(Date.now()+3600000);c.querySelector('[name=date]').value=dt.toISOString().slice(0,10);c.querySelector('[name=time]').value=dt.toTimeString().slice(0,5);
+  c.querySelector('#eventForm').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target),when=new Date(`${f.get('date')}T${f.get('time')}`);if(when<=new Date()){toast('Scegli un momento futuro');return}state.events.push({id:crypto.randomUUID(),title:f.get('title').trim(),when:when.toISOString(),remind:+f.get('remind')});save();showView('events');toast('Evento aggiunto')});
+  c.querySelectorAll('[data-delete-event]').forEach(b=>b.onclick=()=>{state.events=state.events.filter(x=>x.id!==b.dataset.deleteEvent);save();showView('events')});
+ } else if(view==='alarm'){
+  const rows=state.alarms.map(x=>`<div class="item"><div><strong>${esc(x.time)}</strong><small>${x.days.length?x.days.map(d=>['Dom','Lun','Mar','Mer','Gio','Ven','Sab'][d]).join(', '):'Una volta'} · ${x.enabled?'attiva':'disattivata'}</small></div><div style="display:flex;gap:6px"><button data-toggle-alarm="${x.id}">${x.enabled?'Off':'On'}</button><button data-delete-alarm="${x.id}">×</button></div></div>`).join('');
+  c.innerHTML=`<div class="list">${rows||'<div class="empty">Nessuna sveglia impostata.</div>'}</div><form id="alarmForm"><label>Orario della sveglia</label><input type="time" name="time" value="07:00" required><label>Ripeti</label><div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:9px">${['Lun','Mar','Mer','Gio','Ven','Sab','Dom'].map((d,i)=>`<label style="margin:0;display:flex;align-items:center;gap:5px"><input type="checkbox" name="day" value="${(i+1)%7}">${d}</label>`).join('')}</div><button class="btn" type="submit">Imposta sveglia</button></form><p class="hint">La sveglia può suonare e inviare notifiche mentre questa pagina è aperta. Per un risveglio garantito con app chiusa o iPhone bloccato serve un'app nativa con funzioni di allarme locali.</p>`;
+  c.querySelector('#alarmForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);state.alarms.push({id:crypto.randomUUID(),time:f.get('time'),days:f.getAll('day').map(Number),enabled:true});save();showView('alarm');toast('Sveglia impostata')};
+  c.querySelectorAll('[data-toggle-alarm]').forEach(b=>b.onclick=()=>{let x=state.alarms.find(x=>x.id===b.dataset.toggleAlarm);x.enabled=!x.enabled;save();showView('alarm')});
+  c.querySelectorAll('[data-delete-alarm]').forEach(b=>b.onclick=()=>{state.alarms=state.alarms.filter(x=>x.id!==b.dataset.deleteAlarm);save();showView('alarm')});
+ } else if(view==='settings'){
+  c.innerHTML=`<div class="switchline"><span>Notifiche del dispositivo</span><button class="btn secondary" style="width:auto;margin:0" id="enableNot">Attiva</button></div><label>Fase mostrata al centro del quadrante</label><select id="phaseSelect">${['Presente','Esplorazione','Concentrazione','Pausa','Movimento','Riposo'].map(x=>`<option ${state.phase===x?'selected':''}>${x}</option>`).join('')}</select><p class="hint">I dati sono salvati in questo browser sul dispositivo. Se cancelli i dati del sito, gli eventi e le sveglie locali possono andare persi.</p><button class="btn secondary" id="exportData">Esporta i miei dati</button>`;
+  c.querySelector('#phaseSelect').onchange=e=>{state.phase=e.target.value;save()};
+  c.querySelector('#enableNot').onclick=async()=>{if(!('Notification'in window)){toast('Notifiche non supportate in questo browser');return}let p=await Notification.requestPermission();state.notifications=p==='granted';save();toast(state.notifications?'Notifiche abilitate':'Permesso non concesso')};
+  c.querySelector('#exportData').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='dati-quadrante.json';a.click();URL.revokeObjectURL(url)};
+ }
+}
+function notify(title,body){if('Notification'in window&&Notification.permission==='granted'){try{new Notification(title,{body,tag:title})}catch(e){}}}
+function ring(title,body){$('alarmTitle').textContent=title;$('alarmText').textContent=body;$('alarmOverlay').classList.add('show');try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();audioCtx.resume();let osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type='sine';osc.frequency.value=660;gain.gain.value=.08;osc.connect(gain);gain.connect(audioCtx.destination);osc.start();alarmInterval=setInterval(()=>{osc.frequency.setValueAtTime(660,audioCtx.currentTime);osc.frequency.setValueAtTime(880,audioCtx.currentTime+.25)},600);window.currentOsc=osc}catch(e){}}
+function stopRing(){if(alarmInterval)clearInterval(alarmInterval);if(window.currentOsc){try{window.currentOsc.stop()}catch(e){}}$('alarmOverlay').classList.remove('show')}
+function checkSchedules(){
+ const now=Date.now();
+ for(const e of state.events){const due=new Date(e.when).getTime()-e.remind*60000;if(now>=due&&now<due+60000&&!fired.has('e'+e.id)){fired.add('e'+e.id);notify('Promemoria',e.title);toast('Promemoria: '+e.title)}}
+ const d=new Date();for(const a of state.alarms.filter(x=>x.enabled)){const key='a'+a.id+'-'+d.toDateString();const today=d.getDay();if((!a.days.length||a.days.includes(today))&&d.getHours()===+a.time.slice(0,2)&&d.getMinutes()===+a.time.slice(3)&&d.getSeconds()<20&&!fired.has(key)){fired.add(key);ring('È ora di svegliarsi','La sveglia programmata è arrivata');notify('Sveglia','È ora di svegliarsi')}}
+}
+// Menu: click + touch-friendly pointer handling, with explicit visibility state.
+const menuButton = $('menuBtn');
+const menuPanel = $('menu');
+function toggleMenu(force){
+  const open = typeof force === 'boolean' ? force : !menuPanel.classList.contains('open');
+  menuPanel.classList.toggle('open', open);
+  menuButton.setAttribute('aria-expanded', String(open));
+}
+menuButton.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); toggleMenu(); });
+menuPanel.addEventListener('click', (ev) => {
+  const item = ev.target.closest('button[data-view]');
+  if (!item) return;
+  ev.preventDefault();
+  ev.stopPropagation();
+  openSheet(item.dataset.view);
+});
+document.addEventListener('click', (ev) => {
+  if (!menuPanel.contains(ev.target) && !menuButton.contains(ev.target)) toggleMenu(false);
+});
+$('closeSheet').onclick=closeSheet;$('sheetBack').addEventListener('click',e=>{if(e.target===$('sheetBack'))closeSheet()});
+$('stopAlarm').onclick=stopRing;$('snoozeAlarm').onclick=()=>{stopRing();setTimeout(()=>ring('Sveglia','È ora di alzarsi'),5*60000)};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkSchedules()});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();setInterval(()=>{checkSchedules();render()},15000);
+</script>
+</body></html>
