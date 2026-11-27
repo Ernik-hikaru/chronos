@@ -70,9 +70,39 @@ label{display:block;font-size:12px;color:#a5b5a9;margin:14px 0 7px}input,select{
 label{color:#c3b477}input,select{background:#100e08;border-color:#51431d;color:#f4f0df}input:focus,select:focus{border-color:#e0bb35}.btn{background:linear-gradient(135deg,#92751a,#55420c);border-color:#c29e26;color:#fff8d8}.btn.secondary{background:#211b0c;border-color:#66551c;color:#e8d99d}.item{background:#201a0c;border-color:#51431d}.item small,.hint,.empty{color:#a99a68}.item button{background:#2b230e;border-color:#66551c;color:#f0df9d}
 @media(max-width:420px){.dial-wrap{width:min(88vw,390px)}.dial-hint{margin-top:-10px}}
 
+
+/* CHRONOS — apertura */
+.splash{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:radial-gradient(circle at 50% 46%,#171307 0%,#090909 43%,#020202 100%);opacity:1;visibility:visible;transition:opacity .72s cubic-bezier(.22,.7,.2,1),visibility .72s}
+.splash.hide{opacity:0;visibility:hidden;pointer-events:none}
+.splash-brand{display:flex;flex-direction:column;align-items:center;gap:23px;transform:translateY(7px)}
+.splash-mark{width:92px;height:92px;overflow:visible}
+.splash-mark .outer{fill:none;stroke:#9e8112;stroke-width:1.1;stroke-dasharray:270;stroke-dashoffset:270;animation:logo-draw 1.15s cubic-bezier(.2,.7,.2,1) .12s forwards}
+.splash-mark .orbit-a{fill:none;stroke:#f2c400;stroke-width:1.5;stroke-linecap:round;stroke-dasharray:138 210;transform-origin:50px 50px;opacity:0;animation:logo-orbit 1.55s cubic-bezier(.2,.7,.2,1) .5s forwards}
+.splash-mark .orbit-b{fill:none;stroke:#f2c400;stroke-width:1;stroke-dasharray:52 190;transform-origin:50px 50px;opacity:0;animation:logo-orbit-rev 1.4s ease-out .65s forwards}
+.splash-mark .core{fill:#f2c400;transform-origin:50px 50px;opacity:0;animation:logo-core .55s ease-out 1.05s forwards}
+.splash-word{font-size:18px;font-weight:500;letter-spacing:.42em;padding-left:.42em;color:#eee6c9;opacity:0;filter:blur(5px);transform:translateY(8px);animation:logo-word .85s cubic-bezier(.2,.7,.2,1) 1.05s forwards}
+@keyframes logo-draw{to{stroke-dashoffset:0}}
+@keyframes logo-orbit{0%{opacity:0;transform:rotate(-110deg)}20%{opacity:.9}100%{opacity:.9;transform:rotate(250deg)}}
+@keyframes logo-orbit-rev{0%{opacity:0;transform:rotate(75deg)}25%{opacity:.65}100%{opacity:.65;transform:rotate(-285deg)}}
+@keyframes logo-core{0%{opacity:0;transform:scale(.25)}70%{opacity:1;transform:scale(1.35)}100%{opacity:1;transform:scale(1)}}
+@keyframes logo-word{to{opacity:1;filter:blur(0);transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.splash-mark .outer,.splash-mark .orbit-a,.splash-mark .orbit-b,.splash-mark .core,.splash-word{animation:none;opacity:1;filter:none;transform:none;stroke-dashoffset:0}.splash{transition:none}}
+
 </style>
 </head>
 <body>
+
+<div class="splash" id="splash" aria-label="CHRONOS">
+ <div class="splash-brand">
+  <svg class="splash-mark" viewBox="0 0 100 100" aria-hidden="true">
+   <circle class="outer" cx="50" cy="50" r="42"/>
+   <path class="orbit-a" d="M50 8 A42 42 0 1 1 49.9 8"/>
+   <ellipse class="orbit-b" cx="50" cy="50" rx="28" ry="42" transform="rotate(38 50 50)"/>
+   <circle class="core" cx="50" cy="50" r="3.1"/>
+  </svg>
+  <div class="splash-word">CHRONOS</div>
+ </div>
+</div>
 <div class="app">
  <header class="top">
   <button class="dots" id="menuBtn" aria-label="Apri opzioni">···</button>
@@ -110,6 +140,14 @@ label{color:#c3b477}input,select{background:#100e08;border-color:#51431d;color:#
 <div class="toast" id="toast"></div>
 <script>
 const $=id=>document.getElementById(id);
+
+const splashEl=document.getElementById('splash');
+if(splashEl){
+ const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ window.setTimeout(()=>splashEl.classList.add('hide'), reduced?450:2550);
+ window.setTimeout(()=>splashEl.remove(), reduced?950:3350);
+}
+
 const KEY='timeless-dial-v1';
 let state={events:[],alarms:[],phase:'Presente',notifications:false};
 try{state={...state,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}

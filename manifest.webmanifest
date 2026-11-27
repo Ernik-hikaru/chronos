@@ -1,1 +1,9 @@
-{"name":" ","short_name":" ","start_url":"./","display":"standalone","background_color":"#050505","theme_color":"#050505","icons":[]}
+{
+  "name": "CHRONOS",
+  "short_name": "CHRONOS",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#050505",
+  "theme_color": "#050505",
+  "description": "Un modo diverso di percepire il tempo."
+}
