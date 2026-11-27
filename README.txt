@@ -1,8 +1,16 @@
-QUADRANTE - beta funzionante
+QUADRANTE ORBITALE — versione corona eventi interattiva
 
-Avvio locale: apri index.html in un browser moderno.
-Per installazione PWA: pubblica tutti i file su un hosting HTTPS (es. GitHub Pages), poi usa Condividi > Aggiungi a schermata Home su iPhone.
+Carica questi file nella cartella principale (root) del repository GitHub:
+- index.html
+- manifest.webmanifest
+- sw.js
 
-Funzioni: quadrante senza ore, menu a tre puntini, eventi con promemoria, gestione sveglie e ripetizione settimanale, dati salvati localmente, esportazione JSON, indicazione visiva degli eventi sul quadrante.
+La schermata principale non mostra l'ora tradizionale: l'orario standard viene usato solo internamente per sincronizzare il movimento e gli eventi.
 
-Limite importante: i promemoria vengono controllati dal JavaScript mentre la pagina è attiva. Un service worker statico non può garantire sveglie o notifiche programmate quando iOS sospende/chiude la pagina. Per allarmi affidabili ad app chiusa occorre una vera app nativa con notifiche locali.
+Eventi: ogni evento è una fascia curva sulla corona. La sua lunghezza rappresenta la durata; il segmento è selezionabile e apre i dettagli. Il segmento si muove insieme alla corona, che segue continuamente l'ora locale del dispositivo.
+
+Interazione: trascina la corona per esplorarla; quando rilasci, torna subito alla posizione sincronizzata. Tocca un segmento per aprire l'evento.
+
+Pubblicazione: GitHub > Settings > Pages > Deploy from a branch > main > /(root).
+
+Limite: promemoria e sveglie basati sul browser non sono garantiti quando la pagina è chiusa o l'iPhone è bloccato. Per questo serve una futura app iOS nativa.

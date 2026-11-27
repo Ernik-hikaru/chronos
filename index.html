@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101714">
+<meta name="theme-color" content="#050505">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Quadrante">
@@ -44,6 +44,32 @@ label{display:block;font-size:12px;color:#a5b5a9;margin:14px 0 7px}input,select{
 .switchline{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #2d3c32;color:#d9e5da;font-size:14px}.hint{font-size:12px;color:#92a397;line-height:1.55;margin-top:12px}.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#e3eee4;color:#142018;padding:12px 17px;border-radius:30px;font-size:13px;z-index:50;transition:.2s;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
 .alarm-overlay{position:fixed;inset:0;background:#0a100cfa;z-index:60;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:30px}.alarm-overlay.show{display:flex}.alarm-overlay h2{font-size:27px;font-weight:400}.alarm-overlay p{color:#a6b7aa}.alarm-overlay button{max-width:240px}
 @media(min-height:760px){main{gap:36px}}@media(max-width:360px){.dial-wrap{width:78vw}.under{gap:14px}}
+
+/* Orbitale: corona temporale interattiva */
+.dial{touch-action:none;overflow:visible;background:radial-gradient(circle at 48% 43%,#211c0b 0%,#111008 47%,#070707 76%,#030303 100%);}
+.rotating-layer{position:absolute;inset:0;border-radius:50%;transform-origin:50% 50%;will-change:transform;}
+.rotating-layer .tick-ring{animation:none;opacity:.72;}
+.rotating-layer .orbit,.rotating-layer .orbit2,.rotating-layer .orbit-arc{animation:none;}
+.event-layer{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;}
+.event-segment{fill:none;stroke:#f2c400;stroke-width:8.5;stroke-linecap:butt;pointer-events:stroke;cursor:pointer;filter:drop-shadow(0 0 5px #f2c40088);transition:stroke-width .15s,filter .15s,opacity .15s;}
+.event-segment.underlay{stroke:#5d480d;stroke-width:12;opacity:.9;filter:none;pointer-events:none;}
+.event-segment.hit{stroke:transparent;stroke-width:20;filter:none;opacity:1;}
+.event-segment:hover,.event-segment:focus{stroke:#ffe98a;stroke-width:10;filter:drop-shadow(0 0 9px #f2c400);outline:none;}
+.event-segment.ongoing{stroke:#fff0a6;stroke-width:10;filter:drop-shadow(0 0 10px #f2c400);}
+.event-segment.past{opacity:.32;}
+.alarm-segment{fill:none;stroke:#fff0a6;stroke-width:3;stroke-linecap:butt;pointer-events:none;opacity:.85;}
+.now-pointer{position:absolute;left:50%;top:3.4%;width:3px;height:12%;background:linear-gradient(#fff4b0,#f2c400);transform:translateX(-50%);border-radius:2px;z-index:8;box-shadow:0 0 9px #f2c400aa;pointer-events:none;}
+.now-pointer:after{content:"";position:absolute;left:50%;bottom:-3px;transform:translateX(-50%);width:7px;height:7px;border-radius:50%;background:#fff3a3;box-shadow:0 0 9px #f2c400;}
+.dial.is-dragging .rotating-layer{transition:none!important;}
+.dial:not(.is-dragging) .rotating-layer{transition:none;}
+.dial-hint{font-size:11px;color:#877b4c;letter-spacing:.08em;text-transform:uppercase;text-align:center;margin-top:-15px;}
+.center{background:radial-gradient(circle at 40% 35%,#29220b,#100f09 65%,#080808);border-color:#b08f19aa;}
+.under{color:#9e9160}.key{border-radius:1px;width:8px;height:8px;background:#f2c400}.key.green{background:#fff0a6}
+.menu{background:#17140b;border-color:#5b4b0b}.menu button{color:#f2ecd7}.menu button span{color:#bda64a}.menu button:active,.menu button:hover{background:#30280e}
+.sheet{background:#17140d;border-color:#5b4b0b}.handle{background:#77652a}.tabs{border-color:#3c3218}.tab{color:#a99a62}.tab.active{background:#392f12;color:#fff0b1}
+label{color:#c3b477}input,select{background:#100e08;border-color:#51431d;color:#f4f0df}input:focus,select:focus{border-color:#e0bb35}.btn{background:linear-gradient(135deg,#92751a,#55420c);border-color:#c29e26;color:#fff8d8}.btn.secondary{background:#211b0c;border-color:#66551c;color:#e8d99d}.item{background:#201a0c;border-color:#51431d}.item small,.hint,.empty{color:#a99a68}.item button{background:#2b230e;border-color:#66551c;color:#f0df9d}
+@media(max-width:420px){.dial-wrap{width:min(88vw,390px)}.dial-hint{margin-top:-10px}}
+
 </style>
 </head>
 <body>
@@ -58,11 +84,16 @@ label{display:block;font-size:12px;color:#a5b5a9;margin:14px 0 7px}input,select{
  </header>
  <main>
   <div class="dial-wrap">
-   <div class="dial" id="dial">
-    <div class="tick-ring"></div><div class="orbit"></div><div class="orbit2"></div><div class="orbit-arc"></div>
+   <div class="dial" id="dial" aria-label="Quadrante temporale interattivo">
+    <div class="rotating-layer" id="rotatingLayer">
+     <div class="tick-ring"></div><div class="orbit"></div><div class="orbit2"></div><div class="orbit-arc"></div>
+     <svg class="event-layer" id="eventLayer" viewBox="0 0 100 100" aria-label="Eventi sulla corona circolare"></svg>
+    </div>
+    <div class="now-pointer" aria-hidden="true"></div>
     <div class="center" aria-hidden="true"><div class="hub"></div></div>
    </div>
   </div>
+  <div class="dial-hint">Tocca un segmento · trascina la corona</div>
  </main>
 </div>
 <div class="sheet-back" id="sheetBack">
@@ -86,15 +117,57 @@ let fired=new Set(), audioCtx=null, alarmInterval=null;
 function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2300)}
-function dayMinutes(d){return d.getHours()*60+d.getMinutes()}
+function dayMinutes(d){return d.getHours()*60+d.getMinutes()+d.getSeconds()/60}
 function angleFor(date){return dayMinutes(date)/1440*360-90}
-function addDot(angle,cls,title){const rad=angle*Math.PI/180, radius=43.2, x=50+Math.cos(rad)*radius,y=50+Math.sin(rad)*radius;const el=document.createElement('i');el.className='event-dot '+cls;el.style.left=x+'%';el.style.top=y+'%';el.title=title;$('dial').appendChild(el)}
+function polar(angle,radius){const a=angle*Math.PI/180;return {x:50+Math.sin(a)*radius,y:50-Math.cos(a)*radius}}
+function arcPath(startAngle,endAngle,radius){
+ const a=polar(startAngle,radius),b=polar(endAngle,radius),span=Math.max(0,endAngle-startAngle),large=span>180?1:0;
+ return `M ${a.x.toFixed(3)} ${a.y.toFixed(3)} A ${radius} ${radius} 0 ${large} 1 ${b.x.toFixed(3)} ${b.y.toFixed(3)}`;
+}
+function eventDuration(e){return Math.max(5,Number(e.duration)||60)}
 function render(){
- document.querySelectorAll('.event-dot,.now-mark').forEach(x=>x.remove());
- const now=new Date();let a=angleFor(now),r=43.2,rad=a*Math.PI/180;
- let mark=document.createElement('i');mark.className='now-mark';mark.style.left=(50+Math.cos(rad)*r)+'%';mark.style.top=(50+Math.sin(rad)*r)+'%';$('dial').appendChild(mark);
- state.events.filter(e=>new Date(e.when)>now).forEach(e=>addDot(angleFor(new Date(e.when)),'',e.title));
- state.alarms.filter(x=>x.enabled).forEach(x=>{let d=new Date();d.setHours(+x.time.slice(0,2),+x.time.slice(3),0,0);addDot(angleFor(d),'alarm','Sveglia')});
+ const now=new Date(), nowAngle=dayMinutes(now)/1440*360;
+ if(!dragStart)$('rotatingLayer').style.transform=`rotate(${-nowAngle}deg)`;
+ const layer=$('eventLayer');layer.innerHTML='';
+ for(const e of state.events){
+  const start=new Date(e.when),duration=eventDuration(e),end=new Date(start.getTime()+duration*60000);
+  const delta=(start-now)/60000;
+  if(delta>1440||delta+duration< -120)continue;
+  const startAngle=dayMinutes(start)/1440*360;
+  const endAngle=startAngle+duration/1440*360;
+  const d=arcPath(startAngle,endAngle,41.5);
+  const group=document.createElementNS('http://www.w3.org/2000/svg','g');
+  const under=document.createElementNS('http://www.w3.org/2000/svg','path');
+  under.setAttribute('d',d);under.setAttribute('class','event-segment underlay');
+  const visible=document.createElementNS('http://www.w3.org/2000/svg','path');
+  visible.setAttribute('d',d);visible.setAttribute('class','event-segment'+(now>=start&&now<end?' ongoing':'')+(end<now?' past':''));
+  const hit=document.createElementNS('http://www.w3.org/2000/svg','path');
+  hit.setAttribute('d',d);hit.setAttribute('class','event-segment hit');hit.setAttribute('tabindex','0');hit.setAttribute('role','button');
+  hit.setAttribute('aria-label',`${e.title}, ${start.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}`);
+  hit.dataset.eventId=e.id;
+  hit.addEventListener('click',()=>showEventDetails(e.id));
+  hit.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();showEventDetails(e.id)}});
+  group.append(under,visible,hit);layer.appendChild(group);
+ }
+ // Le sveglie sono tacche sottili, anch'esse ancorate all'ora reale.
+ for(const a of state.alarms.filter(x=>x.enabled)){
+  const d=new Date();d.setHours(+a.time.slice(0,2),+a.time.slice(3),0,0);
+  const angle=dayMinutes(d)/1440*360, p1=polar(angle,38),p2=polar(angle,45);
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',`M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}`);path.setAttribute('class','alarm-segment');layer.appendChild(path);
+ }
+}
+function syncDialMotion(){
+ if(!dragStart){const n=new Date(),minutes=n.getHours()*60+n.getMinutes()+(n.getSeconds()+n.getMilliseconds()/1000)/60;$('rotatingLayer').style.transform=`rotate(${-minutes/1440*360}deg)`;}
+ requestAnimationFrame(syncDialMotion);
+}
+function showEventDetails(id){
+ const e=state.events.find(x=>x.id===id);if(!e)return;
+ $('sheetTitle').textContent=e.title;
+ const start=new Date(e.when),end=new Date(start.getTime()+eventDuration(e)*60000);
+ $('sheetContent').innerHTML=`<div class="item"><div><strong>${start.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})}</strong><small>${start.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})} – ${end.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})} · ${eventDuration(e)} minuti</small></div></div><p class="hint">Questo segmento segue la durata dell'evento e resta sincronizzato con l'orologio reale.</p><button class="btn secondary" id="eventListBtn">Tutti gli eventi</button><button class="btn danger" id="deleteSelectedEvent">Elimina evento</button>`;
+ $('sheetBack').classList.add('show');
+ $('eventListBtn').onclick=()=>showView('events');
+ $('deleteSelectedEvent').onclick=()=>{state.events=state.events.filter(x=>x.id!==id);save();showView('events');toast('Evento eliminato')};
 }
 function phaseCaption(){const h=new Date().getHours();if(h<5)return 'quiet';if(h<10)return 'inizio';if(h<14)return 'apertura';if(h<18)return 'continuità';if(h<22)return 'rallentamento';return 'riposo'}
 function openSheet(view){$('menu').classList.remove('open');$('sheetBack').classList.add('show');showView(view)}
@@ -103,10 +176,10 @@ function showView(view){
  $('sheetTitle').textContent=({events:'Eventi',alarm:'Sveglia',settings:'Impostazioni'})[view]||'';
  const c=$('sheetContent');
  if(view==='events'){
-  const rows=state.events.slice().sort((a,b)=>new Date(a.when)-new Date(b.when)).map(e=>`<div class="item"><div><strong>${esc(e.title)}</strong><small>${new Date(e.when).toLocaleString('it-IT',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · avviso ${e.remind} min prima</small></div><button data-delete-event="${e.id}">Elimina</button></div>`).join('');
-  c.innerHTML=`<div class="list">${rows||'<div class="empty">Non hai ancora inserito eventi.<br>Puoi aggiungere un appuntamento qui sotto.</div>'}</div><form id="eventForm"><label>Nome dell'evento</label><input name="title" placeholder="Es. Appuntamento" maxlength="70" required><div class="row"><div><label>Data</label><input type="date" name="date" required></div><div><label>Ora</label><input type="time" name="time" required></div></div><label>Ricordamelo</label><select name="remind"><option value="0">All'orario dell'evento</option><option value="5">5 minuti prima</option><option value="15">15 minuti prima</option><option value="30" selected>30 minuti prima</option><option value="60">1 ora prima</option><option value="1440">1 giorno prima</option></select><button class="btn" type="submit">Aggiungi evento</button></form>`;
-  const dt=new Date(Date.now()+3600000);c.querySelector('[name=date]').value=dt.toISOString().slice(0,10);c.querySelector('[name=time]').value=dt.toTimeString().slice(0,5);
-  c.querySelector('#eventForm').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target),when=new Date(`${f.get('date')}T${f.get('time')}`);if(when<=new Date()){toast('Scegli un momento futuro');return}state.events.push({id:crypto.randomUUID(),title:f.get('title').trim(),when:when.toISOString(),remind:+f.get('remind')});save();showView('events');toast('Evento aggiunto')});
+  const rows=state.events.slice().sort((a,b)=>new Date(a.when)-new Date(b.when)).map(e=>`<div class="item"><div><strong>${esc(e.title)}</strong><small>${new Date(e.when).toLocaleString('it-IT',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${eventDuration(e)} min · avviso ${e.remind} min prima</small></div><button data-delete-event="${e.id}">Elimina</button></div>`).join('');
+  c.innerHTML=`<div class="list">${rows||'<div class="empty">Non hai ancora inserito eventi.<br>Aggiungi un evento: comparirà come segmento sulla corona.</div>'}</div><form id="eventForm"><label>Nome dell'evento</label><input name="title" placeholder="Es. Appuntamento" maxlength="70" required><div class="row"><div><label>Data</label><input type="date" name="date" required></div><div><label>Ora di inizio</label><input type="time" name="time" required></div></div><label>Durata</label><select name="duration"><option value="15">15 minuti</option><option value="30">30 minuti</option><option value="45">45 minuti</option><option value="60" selected>1 ora</option><option value="90">1 ora e 30</option><option value="120">2 ore</option><option value="180">3 ore</option><option value="240">4 ore</option><option value="360">6 ore</option><option value="480">8 ore</option></select><label>Ricordamelo</label><select name="remind"><option value="0">All'orario dell'evento</option><option value="5">5 minuti prima</option><option value="15">15 minuti prima</option><option value="30" selected>30 minuti prima</option><option value="60">1 ora prima</option><option value="1440">1 giorno prima</option></select><button class="btn" type="submit">Aggiungi evento</button></form>`;
+  const dt=new Date(Date.now()+3600000);c.querySelector('[name=date]').value=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');c.querySelector('[name=time]').value=dt.toTimeString().slice(0,5);
+  c.querySelector('#eventForm').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target),when=new Date(`${f.get('date')}T${f.get('time')}`);if(when<=new Date()){toast('Scegli un momento futuro');return}state.events.push({id:crypto.randomUUID(),title:f.get('title').trim(),when:when.toISOString(),duration:+f.get('duration'),remind:+f.get('remind')});save();showView('events');toast('Evento aggiunto alla corona')});
   c.querySelectorAll('[data-delete-event]').forEach(b=>b.onclick=()=>{state.events=state.events.filter(x=>x.id!==b.dataset.deleteEvent);save();showView('events')});
  } else if(view==='alarm'){
   const rows=state.alarms.map(x=>`<div class="item"><div><strong>${esc(x.time)}</strong><small>${x.days.length?x.days.map(d=>['Dom','Lun','Mar','Mer','Gio','Ven','Sab'][d]).join(', '):'Una volta'} · ${x.enabled?'attiva':'disattivata'}</small></div><div style="display:flex;gap:6px"><button data-toggle-alarm="${x.id}">${x.enabled?'Off':'On'}</button><button data-delete-alarm="${x.id}">×</button></div></div>`).join('');
@@ -129,6 +202,13 @@ function checkSchedules(){
  for(const e of state.events){const due=new Date(e.when).getTime()-e.remind*60000;if(now>=due&&now<due+60000&&!fired.has('e'+e.id)){fired.add('e'+e.id);notify('Promemoria',e.title);toast('Promemoria: '+e.title)}}
  const d=new Date();for(const a of state.alarms.filter(x=>x.enabled)){const key='a'+a.id+'-'+d.toDateString();const today=d.getDay();if((!a.days.length||a.days.includes(today))&&d.getHours()===+a.time.slice(0,2)&&d.getMinutes()===+a.time.slice(3)&&d.getSeconds()<20&&!fired.has(key)){fired.add(key);ring('È ora di svegliarsi','La sveglia programmata è arrivata');notify('Sveglia','È ora di svegliarsi')}}
 }
+// Trascinamento tattile: consente di esplorare la corona; al rilascio torna alla posizione sincronizzata.
+let dragStart=null,dragOffset=0,dragged=false;
+function pointerAngle(ev){const r=$('dial').getBoundingClientRect();return Math.atan2(ev.clientX-(r.left+r.width/2),-(ev.clientY-(r.top+r.height/2)))*180/Math.PI}
+$('dial').addEventListener('pointerdown',ev=>{if(ev.target.closest('.event-segment'))return;dragStart={angle:pointerAngle(ev),last:pointerAngle(ev)};dragOffset=0;dragged=false;$('dial').setPointerCapture?.(ev.pointerId);$('dial').classList.add('is-dragging')});
+$('dial').addEventListener('pointermove',ev=>{if(!dragStart)return;const a=pointerAngle(ev);let delta=a-dragStart.last;if(delta>180)delta-=360;if(delta< -180)delta+=360;dragOffset+=delta;dragStart.last=a;if(Math.abs(dragOffset)>2)dragged=true;const now=new Date(),base=-(dayMinutes(now)/1440*360);$('rotatingLayer').style.transform=`rotate(${base+dragOffset}deg)`});
+function endDialDrag(){if(!dragStart)return;dragStart=null;$('dial').classList.remove('is-dragging');dragOffset=0;syncDialMotion();render()}
+$('dial').addEventListener('pointerup',endDialDrag);$('dial').addEventListener('pointercancel',endDialDrag);$('dial').addEventListener('lostpointercapture',endDialDrag);
 // Menu: click + touch-friendly pointer handling, with explicit visibility state.
 const menuButton = $('menuBtn');
 const menuPanel = $('menu');
@@ -152,6 +232,6 @@ $('closeSheet').onclick=closeSheet;$('sheetBack').addEventListener('click',e=>{i
 $('stopAlarm').onclick=stopRing;$('snoozeAlarm').onclick=()=>{stopRing();setTimeout(()=>ring('Sveglia','È ora di alzarsi'),5*60000)};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkSchedules()});
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
-render();setInterval(()=>{checkSchedules();render()},15000);
+render();syncDialMotion();setInterval(()=>{checkSchedules();render()},1000);
 </script>
 </body></html>
